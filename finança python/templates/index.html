@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sistema Financeiro Familiar - Web</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='img/favicon.ico') }}" type="image/x-icon">
+</head>
+<body>
+  <header>
+    <div class="container" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+      <div class="brand">
+        <img src="{{ url_for('static', filename='img/Porquinho.png') }}" alt="Logo" class="logo">
+        <h1>Sistema Financeiro Familiar</h1>
+      </div>
+      <div id="userBadge" class="tag">Desconectado</div>
+    </div>
+  </header>
+
+  <main class="container grid">
+
+    <!-- AUTENTICAÇÃO -->
+    <section id="auth" class="card">
+      <div class="card-header"><h2>Bem-vindo! Crie sua conta</h2></div>
+      <div class="card-body">
+        <div class="auth-grid">
+          <div class="card">
+            <div class="card-body">
+              <h3 style="margin-top:0">Cadastrar</h3>
+              <div class="grid" style="gap:10px">
+                <label>Usuário<input id="cad-user" placeholder="novo usuário" /></label>
+                <label>Senha<input id="cad-pass" type="password" placeholder="defina uma senha" /></label>
+                <button class="btn primary" id="btn-cadastrar"><i class="fa-solid fa-user-plus"></i> Cadastrar e entrar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h3 style="margin-top:0">Já tenho conta</h3>
+              <div class="grid" style="gap:10px">
+                <label>Usuário<input id="login-user" placeholder="seu usuário" /></label>
+                <label>Senha<input id="login-pass" type="password" placeholder="sua senha" /></label>
+                <button class="btn" id="btn-login"><i class="fa-solid fa-right-to-bracket"></i> Entrar</button>
+                <button class="btn warning" id="btn-mudar-senha"><i class="fa-solid fa-key"></i> Alterar Senha</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="spacer"></div>
+        <div class="muted small"><i class="fa-solid fa-circle-info"></i> Seus dados ficam salvos no servidor local (SQLite).</div>
+      </div>
+    </section>
+
+    <!-- HOME -->
+    <section id="home" class="card hidden">
+      <div class="card-body">
+        <div class="dash-title">
+          <h2 style="margin:0">Menu Principal</h2>
+          <div>
+            <button class="btn ghost small" id="btn-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sair</button>
+          </div>
+        </div>
+        <div class="cards">
+          <button class="card-btn" data-goto="view-familia">
+            <div class="card-icon"><i class="fa-solid fa-people-roof"></i></div>
+            <div class="card-info">
+              <div class="title">Família & Renda</div>
+              <div class="desc">Cadastre membros e rendas mensais</div>
+            </div>
+          </button>
+          <button class="card-btn" data-goto="view-debito">
+            <div class="card-icon"><i class="fa-solid fa-square-plus"></i></div>
+            <div class="card-info">
+              <div class="title">Adicionar Débito</div>
+              <div class="desc">Inclua um novo débito parcelado</div>
+            </div>
+          </button>
+          <button class="card-btn" data-goto="view-lista">
+            <div class="card-icon"><i class="fa-solid fa-clipboard-list"></i></div>
+            <div class="card-info">
+              <div class="title">Débitos</div>
+              <div class="desc">Veja, marque como pago e exclua</div>
+            </div>
+          </button>
+          <button class="card-btn" data-goto="view-pagamento">
+            <div class="card-icon"><i class="fa-solid fa-money-check-dollar"></i></div>
+            <div class="card-info">
+              <div class="title">Registrar Pagamento</div>
+              <div class="desc">Marque parcelas como pagas</div>
+            </div>
+          </button>
+          <button class="card-btn" data-goto="view-saldo">
+            <div class="card-icon"><i class="fa-solid fa-chart-line"></i></div>
+            <div class="card-info">
+              <div class="title">Renda & Saldo</div>
+              <div class="desc">Resumo financeiro do mês</div>
+            </div>
+          </button>
+          <button class="card-btn" data-goto="view-backup">
+            <div class="card-icon"><i class="fa-solid fa-file-csv"></i></div>
+            <div class="card-info">
+              <div class="title">Backup (CSV)</div>
+              <div class="desc">Exportar e importar seus débitos</div>
+            </div>
+          </button>
+          <button class="card-btn" data-goto="view-config">
+            <div class="card-icon"><i class="fa-solid fa-gear"></i></div>
+            <div class="card-info">
+              <div class="title">Outras Ações</div>
+              <div class="desc">Limpar dados do usuário</div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAMÍLIA & RENDA -->
+    <section id="view-familia" class="card hidden">
+      <div class="card-header"><h2>Configurar Família & Renda</h2></div>
+      <div class="card-body">
+        <div class="grid" style="gap:14px">
+          <div class="grid" style="gap:10px">
+            <label>Número de membros<input id="fam-membros" type="number" min="0" /></label>
+            <label>Número de cômodos (opcional)<input id="fam-comodos" type="number" min="0" /></label>
+            <button class="btn primary" id="btn-salvar-familia"><i class="fa-solid fa-floppy-disk"></i> Salvar Família</button>
+          </div>
+          <div class="spacer"></div>
+          <h3 style="margin:0">Rendas por Membro</h3>
+          <div id="rendas-wrapper" class="grid" style="gap:10px"></div>
+        </div>
+        <button class="btn ghost" onclick="show('home')"><i class="fa-solid fa-house"></i> Voltar para Home</button>
+      </div>
+    </section>
+
+    <!-- ADICIONAR DÉBITO -->
+    <section id="view-debito" class="card hidden">
+      <div class="card-header"><h2>Adicionar Débito</h2></div>
+      <div class="card-body">
+        <div class="grid" style="gap:12px">
+          <label>Nome do débito<input id="deb-nome" /></label>
+          <label>Valor total (R$)<input id="deb-total" /></label>
+          <label>Nº de parcelas<input id="deb-parcelas" type="number" /></label>
+          <label>Vencimento (DD/MM/AAAA)<input id="deb-venc" placeholder="DD/MM/AAAA" /></label>
+          <label>Categoria<input id="deb-cat" /></label>
+          <label>Forma de pagamento<input id="deb-forma" /></label>
+          <button class="btn primary" id="btn-add-debito"><i class="fa-solid fa-square-plus"></i> Salvar Débito</button>
+        </div>
+        <button class="btn ghost" onclick="show('home')"><i class="fa-solid fa-house"></i> Voltar para Home</button>
+      </div>
+    </section>
+
+    <!-- LISTA DE DÉBITOS -->
+    <section id="view-lista" class="card hidden">
+      <div class="card-header"><h2>Débitos</h2></div>
+      <div class="card-body">
+        <div class="toolbar">
+          <div class="muted small">Exibindo débitos salvos no servidor</div>
+          <div><button class="btn ghost small" id="btn-refresh-lista"><i class="fa-solid fa-rotate-right"></i> Atualizar</button></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Nome</th><th>Valor</th><th>Parcelas</th><th>Parcela</th><th>Vencimento</th>
+                <th>Status</th><th>Categoria</th><th>Forma</th><th>Pagamento</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="tbody-debitos"></tbody>
+          </table>
+        </div>
+        <button class="btn ghost" onclick="show('home')"><i class="fa-solid fa-house"></i> Voltar para Home</button>
+      </div>
+    </section>
+
+    <!-- REGISTRAR PAGAMENTO -->
+    <section id="view-pagamento" class="card hidden">
+      <div class="card-header"><h2>Registrar Pagamento</h2></div>
+      <div class="card-body">
+        <div class="grid" style="gap:10px">
+          <label>Índice do débito (da lista)<input id="pay-index" type="number" min="1" /></label>
+          <label>Data do pagamento<input id="pay-data" placeholder="DD/MM/AAAA" /></label>
+          <button class="btn primary" id="btn-registrar-pag"><i class="fa-solid fa-money-bill-1-wave"></i> Registrar e voltar</button>
+          <div class="muted small">Dica: veja os índices na tela "Débitos".</div>
+        </div>
+        <button class="btn ghost" onclick="show('home')"><i class="fa-solid fa-house"></i> Voltar para Home</button>
+      </div>
+    </section>
+
+    <!-- SALDO -->
+    <section id="view-saldo" class="card hidden">
+      <div class="card-header"><h2>Renda & Saldo</h2></div>
+      <div class="card-body" id="saldo-box">
+        <div class="grid" style="gap:12px">
+          <div class="card" style="padding:14px"><div class="muted small">Renda Familiar Total</div><div id="s-renda" style="font-size:22px; font-weight:700; margin-top:4px;">—</div></div>
+          <div class="card" style="padding:14px"><div class="muted small">Parcelas Pendentes</div><div id="s-parcelas" style="font-size:22px; font-weight:700; margin-top:4px;">—</div></div>
+          <div class="card" style="padding:14px"><div class="muted small">Saldo Restante</div><div id="s-saldo" style="font-size:22px; font-weight:700; margin-top:4px;">—</div></div>
+        </div>
+        <button class="btn ghost" onclick="show('home')"><i class="fa-solid fa-house"></i> Voltar para Home</button>
+      </div>
+    </section>
+
+    <!-- BACKUP -->
+    <section id="view-backup" class="card hidden">
+      <div class="card-header"><h2>Backup / CSV</h2></div>
+      <div class="card-body">
+        <div class="toolbar">
+          <div>
+            <button class="btn" id="btn-exportar"><i class="fa-solid fa-download"></i> Exportar débitos para CSV</button>
+            <span class="small muted">(somente os débitos deste usuário)</span>
+          </div>
+          <div>
+            <input type="file" id="csv-file" accept=".csv" />
+            <button class="btn" id="btn-importar"><i class="fa-solid fa-upload"></i> Importar CSV e voltar</button>
+          </div>
+        </div>
+        <div class="small muted">Formato: nome_debito,valor_total,numero_parcelas,valor_parcela,vencimento,status,categoria,forma_pagamento,data_pagamento</div>
+        <button class="btn ghost" onclick="show('home')"><i class="fa-solid fa-house"></i> Voltar para Home</button>
+      </div>
+    </section>
+
+    <!-- CONFIG -->
+    <section id="view-config" class="card hidden">
+      <div class="card-header"><h2>Outras Ações</h2></div>
+      <div class="card-body">
+        <div class="grid" style="gap:10px">
+          <button class="btn danger" id="btn-limpar-tudo"><i class="fa-solid fa-trash-can"></i> Limpar todos os dados</button>
+          <button class="btn danger" id="btn-limpar-usuario"><i class="fa-solid fa-user-slash"></i> Apagar Usuário</button>
+          <button class="btn danger" id="btn-limpar-debitos"><i class="fa-solid fa-trash-can"></i> Apagar TODOS os débitos do usuário</button>
+        </div>
+        <button class="btn ghost" onclick="show('home')"><i class="fa-solid fa-house"></i> Voltar para Home</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
